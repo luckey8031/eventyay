@@ -1272,6 +1272,10 @@ class Submission(GenerateCode, PretalxModel):
             from .mail import QueuedMail
 
             self.speakers.remove(speaker)
+            # Rotate the shared submission invitation token so a removed speaker
+            # cannot rejoin using an old invitation link.
+            self.invitation_token = generate_invite_code()
+            self.save(update_fields=['invitation_token', 'updated'])
             invitations = self.speaker_invitations.filter(
                 Q(user=speaker) | Q(email__iexact=speaker.email)
             )
